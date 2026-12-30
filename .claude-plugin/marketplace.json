@@ -1,0 +1,12 @@
+{
+  "name": "mendix-skills",
+  "description": "Skills for Mendix development",
+  "owner": { "name": "asama0" },
+  "plugins": [
+    {
+      "name": "mendix-senior-developer",
+      "source": "./",
+      "description": "Senior Mendix developer skill: build, debug, review, secure, optimise and upgrade Mendix apps."
+    }
+  ]
+}
