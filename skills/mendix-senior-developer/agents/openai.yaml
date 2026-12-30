@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mendix Senior Developer"
+  short_description: "Build, debug and review Mendix apps"
+  default_prompt: "Use $mendix-senior-developer to find out why my microflow does not save."

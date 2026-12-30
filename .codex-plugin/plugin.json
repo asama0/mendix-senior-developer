@@ -1,0 +1,32 @@
+{
+  "name": "mendix-senior-developer",
+  "version": "1.1.0",
+  "description": "Senior Mendix developer skill: build, debug, review, secure, optimise and upgrade Mendix apps. Works with Concord.",
+  "author": {
+    "name": "asama0"
+  },
+  "repository": "https://github.com/asama0/mendix-senior-developer",
+  "keywords": [
+    "mendix",
+    "studio-pro",
+    "microflow",
+    "concord"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Mendix Senior Developer",
+    "shortDescription": "Build, debug and review Mendix apps",
+    "longDescription": "Works as a senior Mendix developer: designs features, finds root causes, reviews security and performance, and plans upgrades. Works in the Concord terminal.",
+    "developerName": "asama0",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Find out why my microflow does not save.",
+      "Review this Mendix module for security problems."
+    ]
+  }
+}

@@ -45,8 +45,8 @@ start with `_`. Modules: UpperCamelCase, named after one responsibility.
 Use a nanoflow for UI logic, offline apps, and logic without database work. Use a microflow for
 several database actions, trusted validation, integrations with secrets, and anything that must be
 atomic. Nanoflows run on the user's device, so treat their checks as convenience and repeat the
-important ones on the server. Nanoflows do not support `$currentSession`, `$latestHttpResponse` or
-`$latestSoapFault`.
+important ones on the server. Nanoflow expressions do not support `$currentUser`, `$currentSession`,
+`$currentDeviceType`, `$latestHttpResponse` or `$latestSoapFault`.
 
 ## Commits
 
@@ -69,17 +69,31 @@ Collect objects in a list and commit the list after the loop, in batches of abou
 
 | Option | Database changes | Flow |
 | --- | --- | --- |
-| Rollback (default) | all reverted | aborts, error goes to the caller |
-| Custom with rollback | all reverted, including the caller's | follows the error flow |
-| Custom without rollback | those made before the failing activity are kept | follows the error flow |
-| Continue | kept | carries on, **nothing is logged** |
+| Rollback (default) | reverted to the last savepoint | aborts, error goes to the caller |
+| Custom with rollback | reverted to the last savepoint | follows the error flow |
+| Custom without rollback | earlier ones kept, **only if the error flow ends in an end event** | follows the error flow |
+| Continue (microflow calls and loops only) | earlier ones kept | carries on, **nothing is logged** |
 
-- End the error flow with an *error event* if the caller must know, or an *end event* if it is handled.
+This table is for microflows; an error in a nanoflow does not roll back object changes. The last
+savepoint is normally the start of the outermost microflow, so the caller's changes go too. It is
+just before the call if the caller uses *Custom without rollback* or *Continue* on it. Changes inside
+the failing activity are always lost. Calls to external systems are never undone.
+
+How the error flow ends decides the outcome:
+
+| You need | End with | Consequence |
+| --- | --- | --- |
+| Save a failure status or log object | **end event** | the caller sees success, so return a status |
+| Caller must stop, or a queued task must retry | **error event** | **all database work in this microflow is rolled back**, including a log object just committed |
+
 - Log first in every custom handler: `$latestError/Message`, `$latestError/ErrorType`,
   `$latestError/Stacktrace`, plus the business key. No personal data or secrets.
+- If the microflow applies entity access, those attributes may be unreadable. Pass `$latestError` to a
+  small logging sub-microflow that does not apply entity access.
 - With *Custom with rollback*, do not update an object that was created outside the error flow and
   has been rolled back. Create a new log object instead.
-- Use *Custom without rollback* on REST calls whose failure you want to record. Avoid *Continue*.
+- For a REST call outside a queue whose failure you want to record: *Custom without rollback*, commit
+  the failure, end event. For a queued call, see Task queues. Avoid *Continue*.
 
 ## Retrieves and XPath
 
@@ -121,16 +135,28 @@ to the right. Calculate values before the XPath and pass them in as variables.
 Use one for slow, retryable or bulk work.
 
 - The task starts only after the calling transaction succeeds, and gives no return value.
-- Pass only committed persistable objects. A new or changed one raises a runtime error.
+- Parameters: Boolean, Integer/Long, Decimal, String, Date and time, Enumeration, or one committed
+  persistable object. **No lists** and no non-persistable objects. A new or changed object raises an error.
+- **Retry only happens if the queued microflow fails.** Log, then end the error flow with an *error
+  event*. An end event marks the task `Completed` and the retry setting never fires. The same goes for
+  an action that returns false: raise an error, do not just log it.
+- With an error event, anything committed in the task is rolled back, so do not store the failure
+  there. Each attempt is recorded in `System.ProcessedQueueTask` with its status and `ErrorMessage`. If
+  the business object must show the failure, update it from a separate scheduled event that reads those.
 - One or two threads are normally enough. Total threads must stay below the database connections.
-- A task can run more than once (retry, or a node that dies), so make it idempotent: check a status
-  or external key before acting.
+- A task can run more than once (retry, or a node that dies), so make it idempotent. For database
+  work, check a status. For an external call a local status is not enough, because it is rolled back if
+  the task fails after the call: send a stable key the other system uses to reject duplicates.
 - Check outcomes in `System.ProcessedQueueTask`. Do not count or write `System.QueuedTask`.
-- For volume, process a batch per task and let it queue the next batch.
+- For volume, pass a batch size and the last processed key. The task retrieves its own batch sorted by
+  that key and queues the next one.
 
 ## Integrations
 
-Set a timeout on every call, handle non-2xx responses, and log a correlation key. Keep URLs in
+Set a timeout on every call. *Call REST service* sends 4xx and 5xx responses to the **error handler**,
+so handle them there and not in a decision after the call. Turn on *Store message body in
+$latestHttpResponse variable* to see the body of a failed call. Check `$latestHttpResponse != empty`
+(a timeout may leave none), then log its `StatusCode` and a correlation key. Keep URLs in
 constants per environment and secrets in private or encrypted settings. Do not hold a transaction
 open around a slow call: commit, then call from a task queue. Map to non-persistable entities first,
 validate, then write to persistable ones. Published services need authentication, a specific module

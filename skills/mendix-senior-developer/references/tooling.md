@@ -25,16 +25,26 @@ Restart the agent afterwards. The server offers `read` (tries a script on a temp
 `apply` (runs one as a transaction), and brings its own skills. Load those for the script syntax
 instead of guessing it.
 
-## Safe sequence
+## Safe sequence for the Studio Pro MCP Server
+
+The app must be open, and **every change appears in it at once: there is no trial copy**. Confirm
+version control is clean, describe the change and get agreement before the first write, make one
+small change at a time, and check the Errors pane after each. Do not use Mendix CLI on the app
+meanwhile.
+
+## Safe sequence for Mendix CLI
 
 1. Confirm version control is clean, or work on a copy.
 2. Make sure the app is not being edited in Studio Pro at the same time.
 3. Record the current errors as a baseline: `mendix app check App.mpr -w -d`
 4. Explore existing conventions, then try the change and check it.
-5. Show the user the change and the check results. **Save only once they agree.** Nothing is written
-   before the save.
+5. Show the user the change and the check results. **Save only once they agree.** In an MCP
+   session nothing is written before the save.
 6. Recheck against the baseline, run the app, and ask the user to open it in Studio Pro. The CLI does
    not check everything Studio Pro does, and a clean check says nothing about behaviour.
+
+**These commands write immediately, without asking:** `app convert` (without `--dry-run`),
+`legacy module-import`, and `legacy merge`, which overwrites `mine`. Get agreement first.
 
 If the CLI has no engine for the app's version, the first save **upgrades the app**. Compare
 `mendix --version` with `mendix legacy show-version App.mpr` before saving.
@@ -51,9 +61,13 @@ If the CLI has no engine for the app's version, the first save **upgrades the ap
 | Build tools | `mendix toolchain download <version>` (Linux, Windows) |
 | Build / run locally | `mendix app build App.mpr -o app.zip` / `mendix app run App.mpr` |
 | Run testflows (11.18+) | `mendix app test App.mpr` |
-| Import a module | `mendix legacy module-import Module.mpk App.mpr --import-mode update` |
+| Add a module | `mendix legacy module-import Module.mpk App.mpr --import-mode add` |
 | Compare / merge | `mendix legacy diff base.mpr mine.mpr out.json` / `mendix legacy merge base mine theirs` |
 | Model as JSON | `mendix legacy dump-mpr` (see `--help`) |
+
+**Do not update or replace a module with `module-import`** if it has persistable entities: the 11.18
+release notes list data loss as a known issue for `mx`. Use the Marketplace update in Studio Pro and
+test on a copy of the database. (`update` also needs `--original-mpk <installed version>`.)
 
 `mendix legacy <command>` matches `mx <command>`, including exit codes. For `check` these add up:
 1 errors, 2 warnings, 4 deprecations, 8 best practices. Run `--help` before using an option not
@@ -68,5 +82,6 @@ role, then deploy the **same package** to acceptance and production with setting
 
 ## Team conventions
 
-Mendix agents read an `AGENTS.md` in the app folder. Follow it if present, over the defaults in this
-skill. If the user keeps repeating conventions, suggest adding one.
+Look for `AGENTS.md` in the app folder, `skillssource/AGENTS.md`, and
+`skillssource/_modules/<module>/AGENTS.md`. Open them yourself, since your agent may not load them.
+Follow them over the defaults in this skill. If the user keeps repeating conventions, suggest adding one.

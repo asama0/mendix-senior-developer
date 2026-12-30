@@ -29,6 +29,9 @@
 | Value is saved but the page shows the old one | *Refresh in client* off; the widget's data source not reloaded; a second instance of the object |
 | Grid or list is empty for one role | Entity access XPath, missing read access on an association in the path, module role not mapped to the user role |
 | Attribute is blank or read-only for one role | Member access in the access rule; rules on a specialization are not inherited |
+| Queued task fails once and never retries | Its error flow ends in an end event, so the task counts as `Completed`. End with an error event |
+| Failure log or status is missing after an error | The error flow ends in an error event, which rolls it back. See `modeling.md` |
+| User sees people an XPath on `Administration.Account` should hide | The role's *User management* in App Security gives built-in read access to `System.User`; then a second access rule |
 | Button is not visible | Microflow or page access for the role, then conditional visibility |
 | Works in the microflow, fails when called from another | *Apply entity access* differs between the two |
 | Object is `empty` after a retrieve | Not committed yet, XPath too narrow, entity access applied, time zone in a date filter |

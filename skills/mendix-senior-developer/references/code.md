@@ -9,7 +9,8 @@ algorithms. Studio Pro regenerates the file, so code outside these markers is lo
 - `// BEGIN USER CODE` to `// END USER CODE`
 - `// BEGIN EXTRA CODE` to `// END EXTRA CODE`
 
-Do not edit generated `proxies`. Deploy the app once so proxies exist before compiling in an IDE.
+The action itself (name, parameters, return type) is defined in Studio Pro, which generates the file.
+Creating a `.java` file by hand does not create an action. Do not edit generated `proxies`. Deploy the app once so proxies exist before compiling in an IDE.
 Prefer managed dependencies (module settings) over jars dropped in `userlib`.
 
 ### Retrieve safely
@@ -77,7 +78,7 @@ The Java Migration Tool rewrites many of these. See `upgrades.md`.
 
 ## JavaScript actions
 
-Used by nanoflows. Keep code between the `BEGIN USER CODE` / `END USER CODE` markers, return a
+Used by nanoflows, and like Java actions defined in Studio Pro first. Keep code between the `BEGIN USER CODE` / `END USER CODE` markers, return a
 Promise for asynchronous work, and reject with an `Error` so the nanoflow can handle it. `mx.logger`
 was removed in 11.0: use `console`. Studio Pro's consistency check does not catch faults in
 JavaScript actions, so test in the browser console with the React client on. Never put secrets here,

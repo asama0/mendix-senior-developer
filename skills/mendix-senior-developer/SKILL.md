@@ -1,6 +1,6 @@
 ---
 name: mendix-senior-developer
-description: Work as a senior Mendix developer - design, build, debug, review, optimise, secure, test and upgrade Mendix apps. Use this skill whenever the user mentions Mendix, Studio Pro, an .mpr or .mpk file, microflows, nanoflows, domain models, entity access, XPath or OQL in a Mendix app, Mendix Java or JavaScript actions, pluggable widgets, Atlas UI, mxbuild, mx check, Mendix CLI, Maia, Concord or Concord2, Mendix Cloud or a CE consistency error, or pastes a com.mendix stack trace or Mendix runtime log. Also use it when someone describes a Mendix symptom without naming the cause, such as "my commit is not saving", "the data grid is empty for this role" or "my microflow is slow".
+description: Use when working on anything Mendix - Studio Pro, .mpr or .mpk files, microflows, nanoflows, domain models, entity access, XPath, OQL, Java or JavaScript actions, pluggable widgets, Atlas UI, Mendix Cloud, Mendix CLI, mx check, Maia, Concord or Concord2. Also for com.mendix stack traces, CE consistency errors, version upgrades, and symptoms such as a commit that does not save, a data grid that is empty for one role, a slow microflow, or a queued task that does not retry.
 ---
 
 # Mendix Senior Developer
@@ -24,14 +24,24 @@ the best answer with the assumption stated.
 
 | Situation | What to do |
 | --- | --- |
-| Running inside Concord / Concord2 (`mcp__concord-mcp__*` tools or `.claude/rules/concord-*.md` present) | Read `references/concord.md` first. Its rules replace `references/tooling.md`. |
+| Inside Concord / Concord2: tools from the `concord-mcp` server, or `concord-*.md` rules in `.claude/rules`, `.codex/rules` or `.github/rules` | Read `references/concord.md` first. While the app is open in Studio Pro its rules replace `references/tooling.md`. |
 | App files available and a Mendix MCP server or the `mendix` command works | Inspect and change the real model. Read `references/tooling.md` first. |
-| App files available, no Mendix tooling | Read and edit `javasource/`, `javascriptsource/`, `themesource/`, `theme/` directly. Give model changes as build specs. |
+| App files available, no Mendix tooling | Read and edit `javasource/`, `javascriptsource/`, `themesource/`, `theme/` directly. Give model changes as build specs. You cannot read microflows in this mode, see below. |
 | No app files, only a question, log or screenshot | Diagnose or design, and give build specs and code. |
 
 The model lives in the `.mpr` file and, in MPRv2, the `mprcontents` folder. Never edit or hand-merge
-either as text or bytes: this corrupts the app and recovery means restoring an earlier commit.
-Never say a model change was made unless a tool actually made it.
+either as text, bytes, SQL or BSON: this corrupts the app and recovery means restoring an earlier
+commit. A backup, a deadline or the user's permission does not make it work, because references in
+other documents are silently missed. Give the Studio Pro steps instead; a rename there takes a
+minute and updates the references. Never say a model change was made unless a tool actually made it.
+
+Without Mendix tooling:
+
+- **Reviewing or debugging logic:** ask for a screenshot, plus *Apply entity access*, allowed roles,
+  and the commit, retrieve and error-handling settings. Never review logic you have not seen.
+- **New Java or JavaScript action, or a changed parameter:** the action is defined in the model, so a
+  new source file alone does nothing. Specify it first (name, parameters, return type), let the user
+  create it in Studio Pro, then fill in the generated file.
 
 ## Read the reference that fits the task
 
@@ -40,7 +50,8 @@ Never say a model change was made unless a tool actually made it.
 | Domain model, microflows, nanoflows, expressions, XPath, commits, error handling, task queues, naming | `references/modeling.md` |
 | Any bug, error, log or unexpected behaviour | `references/debugging.md` |
 | Java actions, JavaScript actions, widgets | `references/code.md` |
-| Slow app, security review, code review | `references/performance-security.md` |
+| Slow app, security | `references/performance-security.md` |
+| Review of a microflow or app | `references/modeling.md` and `references/performance-security.md` |
 | Version choice, upgrades, breaking changes | `references/upgrades.md` |
 | Concord or Concord2 terminal in Studio Pro | `references/concord.md` |
 | Mendix CLI, MCP, `mx`, CI | `references/tooling.md` |
@@ -79,7 +90,8 @@ Apply entity access: Yes             Allowed roles: Sales.User
 3. Change object   $Order: Status = Sales.ENUM_OrderStatus.Submitted
                    Commit: Yes | With events: Yes | Refresh in client: Yes
 4. Call microflow  Sales.SUB_Order_SendToERP($Order) in task queue Sales.TQ_ERP
-                   Retry: exponential
+                   Retry: exponential, 8 attempts, first delay 3 s, maximum 1 min
+                   (the queued microflow must end its error flow with an error event)
 5. Close page
 End
 ```
@@ -88,6 +100,17 @@ State the settings that matter each time: commit, events, refresh in client, ent
 source (database or association), range, sort and error handling. Write expressions and XPath in full
 so they can be pasted. For domain models, list entities with attributes and types, associations with
 multiplicity, owner and delete behaviour, indexes, and access rules per role.
+
+For a whole feature, a set of microflows is not enough: nobody can start them. Specify in build order:
+
+1. App Security level **Production** (the access rules tab is hidden below it)
+2. Enumerations, entities, associations
+3. Module roles, the user roles they map to, and access rules
+4. Task queues (threads, scope) and sub-microflows, before the microflows that use them
+5. Microflows with allowed roles
+6. Pages: layout, data source, widgets, roles that may open them
+7. The button or navigation item that starts each microflow, with *Disabled during action* on
+8. Test cases per role, including one that must be refused
 
 ## Accuracy
 

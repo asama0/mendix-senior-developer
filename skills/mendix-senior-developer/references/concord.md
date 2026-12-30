@@ -7,8 +7,23 @@ over this page.
 
 ## Recognise it
 
-Any of: tools named `mcp__concord-mcp__*`; a `concord-mcp` entry in `.mcp.json`; files named
-`.claude/rules/concord-*.md`; a `BEGIN CONCORD MANAGED` block in `CLAUDE.md`.
+Strongest sign: tools from the MCP server `concord-mcp`, such as `run_app` and `save_all`. Tool
+prefixes differ per agent, so match server and tool name. Setup files:
+
+| | Claude Code | Codex | Copilot CLI |
+| --- | --- | --- | --- |
+| MCP config | `.mcp.json` | `~/.codex/config.toml` | `.mcp.json` |
+| Rules | `.claude/rules/concord-*.md` | `.codex/rules/concord-*.md` | `.github/rules/concord-*.md` |
+| Skills | `.claude/skills/` | `.codex/skills/` | `.github/skills/` |
+| Instructions | `CLAUDE.md` | `AGENTS.md` | `.github/copilot-instructions.md` |
+
+Files show only that Concord was set up, not that it is running, and the Codex config is shared by all
+projects. Call `get_app_status` and check the project path. If the tools do not answer, ask whether the
+app is open in Studio Pro. Use `tooling.md` only once it is confirmed closed.
+
+**Open the `concord-*.md` rules and the matching skill by path** if their text is not already in your
+context; an `@path` line is not the rule itself. Where they mention `.claude/...`, use your own
+agent's folder from the table.
 
 ## Who decides what
 
@@ -16,18 +31,23 @@ Any of: tools named `mcp__concord-mcp__*`; a `concord-mcp` entry in `.mcp.json`;
   retries, saving. Read the matching one before the operation: `mendix-microflow-common`, `-syntax`,
   `-update`, `mendix-page-gen`, `mendix-view-entities`, `mendix-workflow-common`, `-update`.
 - **This skill decides what to build and why**: design, root cause, security, performance, review.
-- `.claude/rules/project/` and the user's own `CLAUDE.md` text hold team conventions. Follow them first.
+- Team conventions are in the `project/` folder under your rules folder, and in the user's own text
+  outside the `CONCORD MANAGED` block of the instructions file. Follow them first.
 
 The app is open in Studio Pro, so **do not run `mendix`, `mx`, `mxbuild`, `mxcli` or npm against it**,
 and do not register MCP servers by hand. Ignore those parts of `tooling.md`. Concord manages the
-wiring. If its tools are missing, tell the user to check *Concord Settings > Studio Pro MCP* and
-*Concord MCP*, and *Preferences > AI > MCP Server* in Studio Pro.
+wiring. If its tools are missing, ask the user to check in Concord Settings that both MCP servers are on
+and that **their agent is ticked** (Codex is off by default), and in Studio Pro 11.10+ that *Preferences >
+AI > MCP Server* is on. Then save and restart the agent.
 
 ## Tool order
 
-1. **Studio Pro MCP** (`mcp__mendix-studio-pro__*`): `ped_*` for reading and changing documents,
+For Studio Pro 11.10 and later. On 10.x there is no Studio Pro MCP and Maia is not used: do all model work
+with `concord-mcp` tools such as `read_domain_model`, `create_entity` and `check_model`.
+
+1. **Studio Pro MCP** (server `mendix-studio-pro`): `ped_*` for reading and changing documents,
    `ped_get_schema`, `ped_check_errors`, `oql_*`, the knowledge base, and files under its registered roots.
-2. **Concord MCP** (`mcp__concord-mcp__*`) for what the first cannot do:
+2. **Concord MCP** (server `concord-mcp`) for what the first cannot do:
    - run and state: `run_app`, `stop_app`, `save_all`, `refresh_project`, `get_app_status`
    - safe renames and deletes: `rename_entity`, `rename_attribute`, `rename_document`, `delete_model_element`
    - microflow edits: `modify_microflow_activity`, `insert_before_activity`
@@ -48,12 +68,14 @@ Use only tools actually present in the session: names and availability change be
 3. State the cause (`debugging.md`), and the change you intend. Get agreement for deletes, renames,
    security changes or anything that affects stored data.
 4. Make the smallest change with the matching Concord skill loaded.
-5. Read the document back: a success message proves only that the call was accepted.
-6. Check errors, then `save_all`, `refresh_project`, `run_app`, and poll `get_app_status`.
+5. `save_all`, then `refresh_project`. Read the document back, because a success message proves only that
+   the call was accepted. Then check errors, and do not run the app while any remain.
+6. If the app is already running, `run_app` does nothing and you would test the **old** version. Tell the
+   user it needs a restart, `stop_app` once they agree, `run_app`, and poll `get_app_status`.
 7. Repeat the failing case, or give the user exact steps and the role to use. Report what was and was
    not verified.
 
-Do not ask Concord to stop a running app, or commit to version control, unless the user expects it.
+Do not commit to version control unless the user expects it.
 
 ## Without Concord's tools
 
