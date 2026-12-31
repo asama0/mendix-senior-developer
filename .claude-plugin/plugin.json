@@ -1,5 +1,5 @@
 {
   "name": "mendix-senior-developer",
-  "version": "1.1.0",
-  "description": "Senior Mendix developer skill: build, debug, review, secure, optimise and upgrade Mendix apps. Works with Concord."
+  "version": "1.2.0",
+  "description": "Senior Mendix developer skill: build, debug, review, secure, optimise and upgrade Mendix apps. Works with Mendix CLI, the Studio Pro terminal and Concord."
 }

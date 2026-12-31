@@ -7,23 +7,47 @@ Studio Pro has open can damage it.
 
 | Tool | Use it when |
 | --- | --- |
-| **Studio Pro MCP Server** (11.10+) | The app is open in Studio Pro. Enable in *Preferences > AI > MCP Server*, connect to `http://localhost:<port>/mcp`. From 11.18 an agent started in *View > Terminal* is connected automatically. Changes appear live. |
+| **Studio Pro MCP Server** (11.10+) | The app is open in Studio Pro. Enable in *Preferences > AI > MCP Server*. Changes appear live. |
 | **Mendix CLI** (`mendix`, public beta) | No Studio Pro, Linux, or CI. Opens apps from Mendix 9.0. |
 | **`mx`** | Scripts that have a Studio Pro or MxBuild installation. |
+
+If both servers are connected, the open app decides: **open in Studio Pro, use only the Studio Pro
+server; closed, use only Mendix CLI.** This also covers `mendix app run` and `build`.
 
 MxCLI (with MDL) is the unsupported open-source predecessor of Mendix CLI. Prefer Mendix CLI unless
 the project already uses it.
 
 First see what is there: Mendix MCP tools in the session, then `mendix --version`. If neither exists,
-offer to set it up; do not install software without the user's agreement. Connecting an agent:
+offer to set it up; do not install software without the user's agreement.
 
-```bash
-mendix agents setup
-```
+## In the Studio Pro terminal
 
-Restart the agent afterwards. The server offers `read` (tries a script on a temporary copy) and
-`apply` (runs one as a transaction), and brings its own skills. Load those for the script syntax
-instead of guessing it.
+*View > Terminal*, 11.17 beta, 11.18 release. An agent started there is connected to the open app
+automatically, as long as the MCP Server is enabled.
+
+- **No Mendix tools?** Ask the user to enable the MCP Server, then start the agent again from that pane.
+- **Protected mode** is the default: the agent runs with the strictest sandbox and approvals it
+  supports, so commands and file writes may be refused. That is expected. Do the work through the MCP
+  tools. For anything else, ask for approval or give the user the command or Studio Pro step.
+- To run the app, use a run tool if the server offers one. Otherwise ask the user to click *Run Locally*.
+- An agent outside this pane connects to `http://localhost:<port>/mcp`, with the port from the same
+  preferences page.
+
+## With Mendix CLI
+
+| Purpose | Command |
+| --- | --- |
+| Connect agents, then restart them | `mendix agents setup` (or `--agents claude,codex`) |
+| Server missing or not answering | `mendix agents doctor`, which names the fix |
+| What is registered | `mendix agents list` |
+| Versions it can save and open | `mendix --version` |
+| Find guidance on a task | `mendix skills search <words>`, then `mendix skills show <name>` |
+| Server that refuses every change, for audits | `mendix mcp serve App.mpr --read-only` |
+
+The server has two tools: `read` tries a script on a temporary copy, and `apply` runs one as a
+transaction in memory. Scripts are Scheme. **Load the CLI's own skills for the syntax instead of guessing
+it**: they are served by the server, and `agents setup` installs one named `mendix`. That skill covers
+how to operate the CLI; this one covers what to build and what to check.
 
 ## Safe sequence for the Studio Pro MCP Server
 
@@ -46,8 +70,9 @@ meanwhile.
 **These commands write immediately, without asking:** `app convert` (without `--dry-run`),
 `legacy module-import`, and `legacy merge`, which overwrites `mine`. Get agreement first.
 
-If the CLI has no engine for the app's version, the first save **upgrades the app**. Compare
-`mendix --version` with `mendix legacy show-version App.mpr` before saving.
+If the CLI has no engine for the app's version, the first save **upgrades the app** and older Studio Pro
+versions can no longer open it. Compare `mendix --version` with `mendix legacy show-version App.mpr`
+before saving.
 
 ## Commands
 
@@ -72,6 +97,10 @@ test on a copy of the database. (`update` also needs `--original-mpk <installed 
 `mendix legacy <command>` matches `mx <command>`, including exit codes. For `check` these add up:
 1 errors, 2 warnings, 4 deprecations, 8 best practices. Run `--help` before using an option not
 listed here, because the CLI is in beta.
+
+`app build` and `app run` use the **saved** app, so save first. `app run` keeps its built-in database in
+`.mendix-cache/cli/run`, apart from the Studio Pro one, so expect different data. On macOS there is no
+toolchain download: install Studio Pro and run `mendix toolchain find`.
 
 Building and running need a JDK that matches the app: `mendix legacy show-java-version App.mpr`.
 

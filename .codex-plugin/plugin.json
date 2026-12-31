@@ -1,7 +1,7 @@
 {
   "name": "mendix-senior-developer",
-  "version": "1.1.0",
-  "description": "Senior Mendix developer skill: build, debug, review, secure, optimise and upgrade Mendix apps. Works with Concord.",
+  "version": "1.2.0",
+  "description": "Senior Mendix developer skill: build, debug, review, secure, optimise and upgrade Mendix apps. Works with Mendix CLI, the Studio Pro terminal and Concord.",
   "author": {
     "name": "asama0"
   },
@@ -16,7 +16,7 @@
   "interface": {
     "displayName": "Mendix Senior Developer",
     "shortDescription": "Build, debug and review Mendix apps",
-    "longDescription": "Works as a senior Mendix developer: designs features, finds root causes, reviews security and performance, and plans upgrades. Works in the Concord terminal.",
+    "longDescription": "Works as a senior Mendix developer: designs features, finds root causes, reviews security and performance, and plans upgrades. Works with Mendix CLI, the Studio Pro terminal and Concord.",
     "developerName": "asama0",
     "category": "Developer Tools",
     "capabilities": [

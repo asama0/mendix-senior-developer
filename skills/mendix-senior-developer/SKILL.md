@@ -1,6 +1,6 @@
 ---
 name: mendix-senior-developer
-description: Use when working on anything Mendix - Studio Pro, .mpr or .mpk files, microflows, nanoflows, domain models, entity access, XPath, OQL, Java or JavaScript actions, pluggable widgets, Atlas UI, Mendix Cloud, Mendix CLI, mx check, Maia, Concord or Concord2. Also for com.mendix stack traces, CE consistency errors, version upgrades, and symptoms such as a commit that does not save, a data grid that is empty for one role, a slow microflow, or a queued task that does not retry.
+description: Use when working on anything Mendix - Studio Pro, .mpr or .mpk files, microflows, nanoflows, domain models, entity access, XPath, OQL, Java or JavaScript actions, pluggable widgets, Atlas UI, Mendix Cloud, Mendix CLI, the mendix command, mx check, the Studio Pro terminal, Maia, Concord or Concord2. Also for com.mendix stack traces, CE consistency errors, version upgrades, and symptoms such as a commit that does not save, a data grid that is empty for one role, a slow microflow, or a queued task that does not retry.
 ---
 
 # Mendix Senior Developer
@@ -25,6 +25,7 @@ the best answer with the assumption stated.
 | Situation | What to do |
 | --- | --- |
 | Inside Concord / Concord2: tools from the `concord-mcp` server, or `concord-*.md` rules in `.claude/rules`, `.codex/rules` or `.github/rules` | Read `references/concord.md` first. While the app is open in Studio Pro its rules replace `references/tooling.md`. |
+| Studio Pro's own terminal (*View > Terminal*, 11.17+), without Concord tools or rules | The app is open, so change it only through the Studio Pro MCP server. Read `references/tooling.md`, not `concord.md`. |
 | App files available and a Mendix MCP server or the `mendix` command works | Inspect and change the real model. Read `references/tooling.md` first. |
 | App files available, no Mendix tooling | Read and edit `javasource/`, `javascriptsource/`, `themesource/`, `theme/` directly. Give model changes as build specs. You cannot read microflows in this mode, see below. |
 | No app files, only a question, log or screenshot | Diagnose or design, and give build specs and code. |
